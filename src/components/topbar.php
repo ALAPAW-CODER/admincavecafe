@@ -99,16 +99,11 @@
                     </button>
                 </div>
 
-                <div class="flex items-center justify-between pt-2">
-                    <div>
-                        <label class="text-lg font-medium text-[#2B1A12] dark:text-[#FAF3E0]">Dark Mode</label>
-                        <p class="text-sm text-[#6F4E37] dark:text-gray-400">Toggle dark or light theme.</p>
-                    </div>
-
-                    <button id="darkModeToggle" type="button" class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-gray-200 transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#C9964C] focus:ring-offset-2" role="switch" aria-checked="false">
-                        <span class="sr-only">Use setting</span>
-                        <span id="darkModeToggleCircle" class="pointer-events-none inline-block h-5 w-5 translate-x-0 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out"></span>
-                    </button>
+                <div class="pt-2">
+                    <p class="text-base text-[#6F4E37] dark:text-gray-400">
+                        Manage your application settings here.
+                        (Dark mode toggle has been removed.)
+                    </p>
                 </div>
 
                 <div class="flex justify-end gap-4 pt-6">
@@ -146,29 +141,12 @@
             const settingsModal = document.getElementById('settingsModal');
             const settingsBtn = document.getElementById('settingsBtn');
             const allCloseModalBtns = document.querySelectorAll('.closeModalBtn');
-            const darkModeToggle = document.getElementById('darkModeToggle');
-            const darkModeToggleCircle = document.getElementById('darkModeToggleCircle');
-            const htmlEl = document.documentElement;
+            // const htmlEl = document.documentElement; // Kept in case you use it for other things
 
-            function updateToggleState(theme) {
-                if (!darkModeToggle || !darkModeToggleCircle) return;
-                if (theme === 'dark') {
-                    darkModeToggle.setAttribute('aria-checked', 'true');
-                    darkModeToggle.classList.remove('bg-gray-200');
-                    darkModeToggle.classList.add('bg-[#C9964C]'); // Dark "on" color
-                    darkModeToggleCircle.classList.add('translate-x-5');
-                } else {
-                    darkModeToggle.setAttribute('aria-checked', 'false');
-                    darkModeToggle.classList.add('bg-gray-200');
-                    darkModeToggle.classList.remove('bg-[#C9964C]');
-                    darkModeToggleCircle.classList.remove('translate-x-5');
-                }
-            }
+            // --- Dark Mode Functionality Removed ---
 
             if (settingsBtn) {
                 settingsBtn.addEventListener('click', () => {
-                    const currentTheme = localStorage.getItem('theme') || (htmlEl.classList.contains('dark') ? 'dark' : 'light');
-                    updateToggleState(currentTheme);
                     settingsModal.classList.remove('hidden');
                     document.getElementById('profile-dropdown').classList.add('hidden');
                 });
@@ -178,21 +156,5 @@
                 btn.addEventListener('click', () => btn.closest('.fixed').classList.add('hidden'));
             });
 
-            if (darkModeToggle) {
-                darkModeToggle.addEventListener('click', () => {
-                    if (htmlEl.classList.contains('dark')) {
-                        htmlEl.classList.remove('dark');
-                        localStorage.setItem('theme', 'light');
-                        updateToggleState('light');
-                    } else {
-                        htmlEl.classList.add('dark');
-                        localStorage.setItem('theme', 'dark');
-                        updateToggleState('dark');
-                    }
-                });
-            }
-
-            const savedTheme = localStorage.getItem('theme') || (htmlEl.classList.contains('dark') ? 'dark' : 'light');
-            updateToggleState(savedTheme);
         });
     </script>

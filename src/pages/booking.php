@@ -51,6 +51,9 @@ include '../components/topbar.php';
                     <thead class="bg-gray-50 dark:bg-[#1A0F0B]">
                         <tr>
                             <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-[#6F4E37] dark:text-[#A0826D] uppercase tracking-wider whitespace-nowrap">
+                                Booking ID
+                            </th>
+                            <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-[#6F4E37] dark:text-[#A0826D] uppercase tracking-wider whitespace-nowrap">
                                 Customer Name
                             </th>
                             <th scope="col" class="px-3 py-3 text-left text-xs font-medium text-[#6F4E37] dark:text-[#A0826D] uppercase tracking-wider whitespace-nowrap">
@@ -152,6 +155,9 @@ include '../components/topbar.php';
                         ?>
 
                             <tr class="booking-row hover:bg-gray-50/50 dark:hover:bg-[#1A0F0B]/50 transition-colors duration-150" data-type="<?php echo $booking['type']; ?>" data-id="<?php echo $booking['id']; ?>">
+                                <td class="px-3 py-4 whitespace-nowrap text-sm font-semibold text-[#6F4E37] dark:text-[#A0826D] booking-id">
+                                    #<?php echo $booking['id']; ?>
+                                </td>
                                 <td class="px-3 py-4 whitespace-nowrap text-sm font-medium text-[#2B1A12] dark:text-[#FAF3E0] booking-name">
                                     <?php echo $booking['name']; ?>
                                 </td>
@@ -236,6 +242,10 @@ include '../components/topbar.php';
         <form id="editBookingForm" class="p-8 space-y-6">
             <h2 class="text-2xl font-bold text-[#2B1A12]">Edit Booking</h2>
 
+            <div>
+                <label class="block text-sm font-medium text-[#6F4E37]">Booking ID</label>
+                <p id="edit_booking_id_display" class="text-lg font-bold text-[#2B1A12] mt-1">#000</p>
+            </div>
             <input type="hidden" id="edit_booking_id" name="booking_id">
             <div>
                 <label for="edit_customer_name" class="block text-sm font-medium text-[#6F4E37]">Customer Name</label>
@@ -245,7 +255,7 @@ include '../components/topbar.php';
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label for="edit_date" class="block text-sm font-medium text-[#6F4E37]">Date</label>
-                    <input type="text" id="edit_date" name="date" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-[#C9964C] focus:ring-[#C9964C]">
+                    <input type="date" id="edit_date" name="date" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-[#C9964C] focus:ring-[#C9964C]">
                 </div>
                 <div>
                     <label for="edit_type" class="block text-sm font-medium text-[#6F4E37]">Type of Reservation</label>
@@ -313,7 +323,6 @@ include '../components/topbar.php';
         const editBookingForm = document.getElementById('editBookingForm');
 
         // --- Table Body for Delegation ---
-        // ID added to the PHP block's <tbody> tag
         const tableBody = document.getElementById('bookingTableBody');
 
         // --- Filter ---
@@ -357,6 +366,22 @@ include '../components/topbar.php';
             const mStr = m < 10 ? '0' + m : m;
 
             return `${h24}:${mStr}`;
+        }
+
+        /**
+         * Converts a friendly date string (e.g., "Nov 20, 2025") into
+         * YYYY-MM-DD format for <input type="date">.
+         */
+        function formatInputDate(dateStr) {
+            if (!dateStr) return '';
+            const dateObj = new Date(dateStr);
+            if (isNaN(dateObj)) return ''; // Invalid date
+
+            const year = dateObj.getFullYear();
+            const month = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+            const day = dateObj.getDate().toString().padStart(2, '0');
+
+            return `${year}-${month}-${day}`;
         }
 
 
@@ -414,27 +439,30 @@ include '../components/topbar.php';
                 // 1. Get data from the row
                 const id = row.dataset.id;
                 const name = row.querySelector('.booking-name').textContent.trim();
-                const date = row.querySelector('.booking-date').textContent.trim();
+                const dateStr = row.querySelector('.booking-date').textContent.trim();
                 const type = row.querySelector('.booking-type').textContent.trim();
-
-                // Get split time values (12-hour format)
                 const timeIn12h = row.querySelector('.booking-time-in').textContent.trim();
                 const timeOut12h = row.querySelector('.booking-time-out').textContent.trim();
 
-                // Convert 12-hour to 24-hour format for the <input type="time"> fields
+                // 2. Convert data for form fields
                 const timeIn24h = formatTime24(timeIn12h);
                 const timeOut24h = formatTime24(timeOut12h);
+                const dateInputVal = formatInputDate(dateStr); // Convert "Nov 20, 2025" to "2025-11-20"
 
-
-                // 2. Populate the edit form
-                editBookingForm.querySelector('#edit_booking_id').value = id; // Set the ID
+                // 3. Populate the edit form
+                // =============================================
+                // ===      POPULATE BOOKING ID DISPLAY      ===
+                // =============================================
+                editBookingForm.querySelector('#edit_booking_id_display').textContent = '#' + id;
+                editBookingForm.querySelector('#edit_booking_id').value = id; // Set the hidden ID
+                // =============================================
                 editBookingForm.querySelector('#edit_customer_name').value = name;
-                editBookingForm.querySelector('#edit_date').value = date;
+                editBookingForm.querySelector('#edit_date').value = dateInputVal; // Set YYYY-MM-DD
                 editBookingForm.querySelector('#edit_type').value = type;
-                editBookingForm.querySelector('#edit_time_in').value = timeIn24h; // Set 24h time
-                editBookingForm.querySelector('#edit_time_out').value = timeOut24h; // Set 24h time
+                editBookingForm.querySelector('#edit_time_in').value = timeIn24h;
+                editBookingForm.querySelector('#edit_time_out').value = timeOut24h;
 
-                // 3. Show the edit modal
+                // 4. Show the edit modal
                 editBookingModal.classList.remove('hidden');
             }
 
@@ -469,21 +497,13 @@ include '../components/topbar.php';
             addBookingForm.addEventListener('submit', (e) => {
                 e.preventDefault();
 
-                // 1. Get the raw Time In and Time Out values (24-hour)
                 const timeInVal24 = document.getElementById('add_time_in').value;
                 const timeOutVal24 = document.getElementById('add_time_out').value;
-
-                // 2. Convert them to 12-hour format for display/submission (if needed)
                 const formattedTimeIn = formatTime12(timeInVal24);
                 const formattedTimeOut = formatTime12(timeOutVal24);
-
-                // 3. Combine them into the string format for the hidden input
                 const combinedTime = `${formattedTimeIn} - ${formattedTimeOut}`;
-
-                // 4. Set the hidden 'time' input's value
                 document.getElementById('add_time').value = combinedTime;
 
-                // (Simulation)
                 console.log('New Booking Data:', {
                     name: document.getElementById('add_customer_name').value,
                     date: document.getElementById('add_date').value,
@@ -502,21 +522,13 @@ include '../components/topbar.php';
             editBookingForm.addEventListener('submit', (e) => {
                 e.preventDefault();
 
-                // 1. Get the raw Time In and Time Out values (24-hour)
                 const timeInVal24 = document.getElementById('edit_time_in').value;
                 const timeOutVal24 = document.getElementById('edit_time_out').value;
-
-                // 2. Convert them to 12-hour format
                 const formattedTimeIn = formatTime12(timeInVal24);
                 const formattedTimeOut = formatTime12(timeOutVal24);
-
-                // 3. Combine them into the string format for the hidden input
                 const combinedTime = `${formattedTimeIn} - ${formattedTimeOut}`;
-
-                // 4. Set the hidden combined_time input's value
                 document.getElementById('edit_combined_time').value = combinedTime;
 
-                // (Simulation)
                 console.log('Updated Booking Data:', {
                     id: document.getElementById('edit_booking_id').value,
                     name: document.getElementById('edit_customer_name').value,

@@ -77,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </script>
 </head>
 
-<body class="font-sans bg-[url('../img/interior-malvar.png')] bg-cover bg-center">
+<body class="font-sans bg-[url('../img/interiormalvar.png')] bg-cover bg-center">
 
     <div class="min-h-screen flex justify-center items-center bg-cafe-text/30">
 
@@ -126,11 +126,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </button>
                     </div>
 
-                    <div class="flex items-center">
-                        <!-- The 'name' attribute is 'remember' -->
-                        <input type="checkbox" id="remember" name="remember" class="mr-2 text-cafe-text focus:ring-cafe-mocha">
-                        <label for="remember" class="text-cafe-text font-normal cursor-pointer text-sm">Remember me</label>
-                    </div>
 
                     <button type="submit"
                         class="w-full py-3 bg-cafe-text text-cafe-light rounded-xl font-bold text-base cursor-pointer hover:bg-cafe-mocha hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">

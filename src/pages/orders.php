@@ -15,20 +15,14 @@ include '../components/sidebar.php';
 include '../components/topbar.php';
 ?>
 
-<!-- Main Content Area -->
-<!-- Added responsive padding: p-4 for small, p-8 for medium and up -->
 <div class="content p-4 sm:p-6 md:p-8">
 
-    <!-- Page Header -->
     <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8 md:mb-12">
         <div>
-            <!-- Responsive font size for heading -->
             <h2 class="text-3xl sm:text-4xl font-bold text-[#2B1A12]"><?php echo $page_title; ?></h2>
-            <!-- Responsive font size for description -->
             <p class="text-base sm:text-lg text-[#6F4E37] mt-1">View and process customer orders.</p>
         </div>
 
-        <!-- Export Button (Added ID and corrected class attribute) -->
         <button id="export-btn" class="inline-flex items-center justify-center gap-0 sm:gap-2 rounded-full bg-[#4a3223] w-12 h-12 sm:w-auto sm:h-auto sm:px-6 sm:py-3 text-sm font-medium text-[#FAF3E0] transition-colors duration-300 hover:bg-[#2B1A12] focus:outline-none focus:ring-2 focus:ring-[#C9964C] focus:ring-offset-2 shadow-lg">
             <i class="fa-solid fa-file-export text-lg sm:text-base"></i>
             <span class="hidden sm:inline">Export Orders</span>
@@ -42,11 +36,11 @@ include '../components/topbar.php';
             </h3>
 
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-[#6F4E37]">
+                <table id="orders-table" class="min-w-full divide-y divide-gray-200 dark:divide-[#6F4E37]">
                     <thead class="bg-gray-50 dark:bg-[#1A0F0B]">
                         <tr>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#6F4E37] dark:text-[#A0826D] uppercase tracking-wider">
-                                Order ID
+                                Booking ID
                             </th>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#6F4E37] dark:text-[#A0826D] uppercase tracking-wider">
                                 Customer
@@ -60,8 +54,8 @@ include '../components/topbar.php';
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#6F4E37] dark:text-[#A0826D] uppercase tracking-wider">
                                 Status
                             </th>
-                            <th scope="col" class="relative px-6 py-3">
-                                <span class="sr-only">View</span>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-[#6F4E37] dark:text-[#A0826D] uppercase tracking-wider">
+                                Special Request
                             </th>
                         </tr>
                     </thead>
@@ -76,21 +70,23 @@ include '../components/topbar.php';
                                 'date' => 'Nov 17, 2025',
                                 'total' => '₱270.00',
                                 'status' => 'Pending',
-                                // Special Request data is omitted in this UI since it's an overview
+                                'special_request' => 'Please provide extra hot sauce. No onions.',
                             ],
                             [
                                 'id' => '#C1002',
                                 'customer' => 'Maria Clara',
                                 'date' => 'Nov 16, 2025',
                                 'total' => '₱160.00',
-                                'status' => 'Completed'
+                                'status' => 'Completed',
+                                'special_request' => 'N/A',
                             ],
                             [
                                 'id' => '#C1003',
                                 'customer' => 'Pedro Penduko',
                                 'date' => 'Nov 16, 2025',
                                 'total' => '₱85.00',
-                                'status' => 'Cancelled'
+                                'status' => 'Cancelled',
+                                'special_request' => 'Allergic to peanuts.',
                             ],
                         ];
 
@@ -122,10 +118,8 @@ include '../components/topbar.php';
                                         <?php echo $order['status']; ?>
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                    <a href="order_details.php?id=<?php echo $order['id']; ?>" class="text-[#C9964C] hover:text-[#8B6F47] dark:text-[#D4A574] dark:hover:text-[#F5E6D3]">
-                                        View Details
-                                    </a>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-[#6F4E37] dark:text-[#A0826D] max-w-xs truncate" title="<?php echo htmlspecialchars($order['special_request']); ?>">
+                                    <?php echo htmlspecialchars($order['special_request']); ?>
                                 </td>
                             </tr>
 
@@ -139,105 +133,13 @@ include '../components/topbar.php';
 
 </div>
 
-<!-- Order Detail Modal -->
-<!-- This div is the overlay, hidden by default -->
-<div id="order-detail-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden bg-black bg-opacity-50 transition-opacity duration-300" aria-modal="true" role="dialog" aria-labelledby="modal-title">
-
-    <!-- Modal Content -->
-    <div class="bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-lg mx-auto transform transition-all duration-300 scale-95 opacity-0" id="modal-content">
-
-        <!-- Modal Header -->
-        <div class="flex justify-between items-start pb-3 border-b border-gray-200">
-            <h3 id="modal-title" class="text-xl font-bold text-[#2B1A12]">Order Details</h3>
-            <!-- Close Button -->
-            <button class="close-modal-btn text-gray-400 hover:text-[#2B1A12] transition-colors duration-200">
-                <i class="fa-solid fa-xmark text-2xl"></i>
-            </button>
-        </div>
-
-        <!-- Modal Body -->
-        <div class="py-4">
-            <p class="text-lg text-[#6F4E37]">You are currently viewing order:</p>
-            <p class="text-3xl font-extrabold text-[#4a3223] mt-2" id="modal-order-id">#CXXXX</p>
-            <p class="text-sm text-gray-500 mt-4">
-                In a production environment, this modal would load the complete order details (items, shipping, payment info) dynamically using the ID shown above.
-            </p>
-        </div>
-
-        <!-- Modal Footer -->
-        <div class="pt-3 border-t border-gray-200 flex justify-end gap-3">
-            <button class="close-modal-btn rounded-full bg-gray-200 px-5 py-2 text-sm font-medium text-[#2B1A12] transition-colors hover:bg-gray-300">
-                Close
-            </button>
-            <button class="rounded-full bg-[#C9964C] px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-[#D7A86E]">
-                Process Order
-            </button>
-        </div>
-    </div>
-</div>
-
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const modal = document.getElementById('order-detail-modal');
-        const modalContent = document.getElementById('modal-content');
-        const orderIdDisplay = document.getElementById('modal-order-id');
-        const viewButtons = document.querySelectorAll('.view-order-btn');
-        const closeButtons = document.querySelectorAll('.close-modal-btn');
+        // Removed all modal-related variables
         const exportButton = document.getElementById('export-btn'); // Get the export button
-        const ordersTable = document.getElementById('orders-table'); // Get the table
+        const ordersTable = document.getElementById('orders-table'); // Get the table (ID is now on the table)
 
-        // --- MODAL FUNCTIONALITY ---
-
-        // Function to open the modal
-        const openModal = (orderId) => {
-            orderIdDisplay.textContent = orderId;
-            modal.classList.remove('hidden');
-            // Trigger animation
-            setTimeout(() => {
-                modal.classList.add('opacity-100');
-                modalContent.classList.remove('scale-95', 'opacity-0');
-            }, 10);
-        };
-
-        // Function to close the modal
-        const closeModal = () => {
-            // Reverse animation
-            modalContent.classList.add('scale-95', 'opacity-0');
-            modal.classList.remove('opacity-100');
-
-            // Hide modal after animation completes
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 300);
-        };
-
-        // Add event listeners to all view buttons
-        viewButtons.forEach(button => {
-            button.addEventListener('click', (e) => {
-                e.preventDefault();
-                const orderId = button.getAttribute('data-order-id');
-                openModal(orderId);
-            });
-        });
-
-        // Add event listeners to all close buttons
-        closeButtons.forEach(button => {
-            button.addEventListener('click', closeModal);
-        });
-
-        // Close modal when clicking outside of it
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                closeModal();
-            }
-        });
-
-        // Close modal on Escape key press
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
-                closeModal();
-            }
-        });
+        // --- Removed all MODAL FUNCTIONALITY ---
 
 
         // --- EXPORT FUNCTIONALITY ---
@@ -247,14 +149,14 @@ include '../components/topbar.php';
             // Get all rows from the table body, including the header row at index 0
             const rows = table.querySelectorAll('tr');
 
-            // 1. Get Headers (excluding the last column, which is 'Actions')
+            // 1. Get Headers
             const headerRow = rows[0];
             const headerCells = headerRow.querySelectorAll('th');
             let header = [];
 
-            // Loop through all but the last header cell
-            for (let i = 0; i < headerCells.length - 1; i++) {
-                header.push(headerCells[i].textContent.trim());
+            // Loop through all header cells (no longer subtracting 1)
+            for (let i = 0; i < headerCells.length; i++) {
+                header.push('"' + headerCells[i].textContent.trim().replace(/"/g, '""') + '"'); // Quote all headers
             }
             csv.push(header.join(','));
 
@@ -265,8 +167,8 @@ include '../components/topbar.php';
                 const cols = row.querySelectorAll('td');
                 let rowData = [];
 
-                // Loop through all but the last data cell (Actions column)
-                for (let j = 0; j < cols.length - 1; j++) {
+                // Loop through all data cells (no longer subtracting 1)
+                for (let j = 0; j < cols.length; j++) {
                     let data = cols[j].textContent.trim();
 
                     // Handle Status (extract text content from the inner span)
@@ -274,15 +176,9 @@ include '../components/topbar.php';
                         data = cols[j].querySelector('span') ? cols[j].querySelector('span').textContent.trim() : data;
                     }
 
-                    // Handle Special Requests (j === 5) to quote text
-                    if (j === 5) {
-                        // Replace double quotes with two double quotes for CSV escaping
-                        data = data.replace(/"/g, '""');
-                        // Enclose field in double quotes if it contains commas or newlines
-                        if (data.includes(',') || data.includes('\n')) {
-                            data = `"${data}"`;
-                        }
-                    }
+                    // Always quote data to handle commas, newlines, etc.
+                    data = data.replace(/"/g, '""'); // Escape double quotes
+                    data = `"${data}"`;
 
                     rowData.push(data);
                 }
@@ -305,8 +201,12 @@ include '../components/topbar.php';
 
         // Attach event listener to the Export button
         exportButton.addEventListener('click', () => {
-            // Use the table element and a dynamic filename
-            exportTableToCSV(ordersTable, `orders_export_${new Date().toISOString().slice(0, 10)}.csv`);
+            if (ordersTable) { // Check if table exists
+                // Use the table element and a dynamic filename
+                exportTableToCSV(ordersTable, `orders_export_${new Date().toISOString().slice(0, 10)}.csv`);
+            } else {
+                console.error('Export Error: Table with ID "orders-table" not found.');
+            }
         });
 
     });
